@@ -14,24 +14,29 @@ run. Ask only what survives the test in step 3.
 
 ## Permissions granted
 
-"Completion" authorizes edits, branches, commits, pushes to this task's
-branch, rebasing with `--force-with-lease` on that branch, opening PRs ready
-for review, installing dev dependencies in the project, running any test,
-browser, app, or dev-server check, and starting subagents. None of these need
-a question.
+"Completion" authorizes edits, branches, commits, pushes, rebasing with
+`--force-with-lease` on this task's branch, opening PRs ready for review,
+merging once the merge gate passes, installing dev dependencies in the
+project, running any test, browser, app, or dev-server check, and starting
+subagents. None of these need a question.
 
-Always stop for anything you can't undo or that reaches people. That means
-merging or pushing to the default branch (unless the user said so or the
-repo's own history shows they commit straight to it), deploying, deleting
-data, force-pushing a shared branch, sending messages, publishing, and
-spending money.
+It also authorizes deleting data, once the data is backed up and the backup
+is proven. Copy it somewhere outside the thing you're deleting, then check
+the copy three ways before you delete anything. The count of files, rows, or
+keys matches. The checksums or a full diff match. A real restore or read-back
+of a sample works. If you can't make a backup you can prove, the delete waits
+for the user. Name the backup's path in the report.
+
+Always pause before deploying, force-pushing a shared branch, sending
+messages, publishing, or spending money. These reach people or cost
+something a revert can't give back.
 
 ## 1. Define done
 
 Before the first change, write the goal in one sentence and done as a
-predicate you can check yourself: tests green, the repro no longer fails, the
-page renders the new state, the PR is green and mergeable, zero old callers
-left. A duration or a feeling is not a predicate.
+predicate you can check yourself (tests green, the repro no longer fails, the
+page renders the new state, the PR merged, zero old callers left). A duration
+or a feeling is not a predicate.
 
 If the request can be read more than one way, pick the reading that best
 serves the user's goal, state it on the first line, and go. Ask only if the
@@ -78,7 +83,8 @@ first one that answers it wins, and you don't ask.
 
 What survives all five is a real question. There are only three kinds:
 
-- **One-way doors.** The actions in "Always stop" above.
+- **One-way doors.** The actions in "Always pause" above, and a delete you
+  can't back up.
 - **Taste or product calls** that no experiment settles and that would be
   expensive to redo, such as naming a public API or choosing what users see.
 - **Access only the user has.** A password, a token, a sign-in, a physical
@@ -102,10 +108,25 @@ scratch area, not the repo.
 
 Check the whole result against the step 1 predicate on the real product, not
 just the unit checks. Then reread the diff and cut anything that didn't earn
-its place: debug code, temporary tests, guards for states that can't happen.
+its place, such as debug code, temporary tests, and guards for states that
+can't happen.
 
 A verdict is verified, not verified, or inconclusive. Inconclusive is not a
 pass. Don't hide a negative.
+
+## Merge gate
+
+All true on the latest commit before you merge:
+
+- Proof covers every change in the diff.
+- Required checks are green and review bots finished, with each finding fixed
+  or dismissed with a reason.
+- No human review still requests changes.
+- The branch is up to date with the default branch and mergeable. `BEHIND` or
+  `DIRTY` means rebase and verify again.
+
+Merge with the repo's normal method, never `--admin`. Name the merge commit in
+the report so the user can revert it in one command.
 
 ## Report
 
@@ -121,9 +142,10 @@ inferred or a guess. Link files and PRs instead of pasting output.
 
 **Calls I made:** <each decision you took instead of asking, and how to undo it>
 
+**Undo:** <merge commit to revert, backup paths for anything deleted>
+
 **Needs you:** <each one-way door or real question, recommendation first>, or "Nothing."
 ```
 
-Skip empty sections. "Needs you" should usually be "Nothing" or a merge. If it
-holds anything else, it should be something that failed every step of the
-ask test.
+Skip empty sections. "Needs you" should usually say "Nothing". Anything else
+in it must have failed every step of the ask test.
