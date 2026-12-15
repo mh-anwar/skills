@@ -23,7 +23,9 @@ def _clean(s: str) -> str:
 def top_frame(traceback_text: str, repo_root: str) -> str:
     """Innermost frame whose file is under repo_root, as repo-relative file:function."""
     root = repo_root.rstrip("/") + "/"
-    hits = [(f[len(root):], fn) for f, fn in _FRAME.findall(traceback_text or "") if f.startswith(root)]
+    vendored = ("/.venv/", "/venv/", "/site-packages/", "/node_modules/", "/dist-packages/")
+    hits = [(f[len(root):], fn) for f, fn in _FRAME.findall(traceback_text or "")
+            if f.startswith(root) and not any(v in f for v in vendored)]  # the repo's own code, not its deps
     return f"{hits[-1][0]}:{hits[-1][1]}" if hits else ""
 
 

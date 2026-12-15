@@ -53,7 +53,10 @@ it). Never re-implement it.
 4. **review** mode: read-only. Don't edit files, restart, kill or deploy.
 5. **fix** mode (only when `repo` isn't "none"): fix it in a new worktree of
    the repo, run its tests, open a PR. Never merge, never deploy. Don't put
-   secrets, tokens or personal paths beyond `~` in the PR.
+   secrets, tokens or personal paths beyond `~` in the PR. Follow the repo's
+   own agent rules (CLAUDE.md / AGENTS.md) first: a public repo may forbid
+   real machine names, IPs, account or people's names in code, commits and
+   PRs (treehouse does), so describe the crash in general terms there.
 
 Always: stop processes only by a PID you saved, never by program name
 (`killall python3` / `pkill node` takes down every daemon - it caused the
