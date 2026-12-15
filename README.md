@@ -5,6 +5,7 @@ My agent skills for Claude Code and Codex.
 | Skill | What it does |
 |---|---|
 | [pickup](pickup/SKILL.md) | Picks up the last T3 Code thread: takes over its branch and PRs, fixes the concerns left open, settles it and reports progress. |
+| [bro](bro/SKILL.md) | Restates the last reply in plain, short words. Type `/bro`. From [pstack](https://github.com/backnotprop/pstack) (MIT). |
 | [council](council/SKILL.md) | Reviews a change with Claude Opus, GPT Astra 6.3 and Gemini (DeepSeek on request), in rounds, until they all agree. Members come from `~/.config/council.md`. Adapted from [tstack](https://github.com/t3dotgg/tstack) (MIT). |
 | [lock-in](lock-in/SKILL.md) | My working style, built on poteto-mode: smallest change, proven work, plain replies. Say "lock in". |
 | [completion](completion/SKILL.md) | Takes a task to done without waiting on you: sets a checkable finish line, drives to it, and tests every urge to ask before asking. Say "completion". |
