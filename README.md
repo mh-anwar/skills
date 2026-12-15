@@ -10,6 +10,7 @@ My agent skills for Claude Code and Codex.
 | [lock-in](lock-in/SKILL.md) | My working style, built on poteto-mode: smallest change, proven work, plain replies. Say "lock in". |
 | [completion](completion/SKILL.md) | Takes a task to done without waiting on you: sets a checkable finish line, drives to it, and tests every urge to ask before asking. Say "completion". |
 | [teardown](teardown/SKILL.md) | First-principles attack on anything: rebuilds it from zero and tries to break every assumption. Reports only. Add "with council" for more models. |
+| [crash-review](crash-review/SKILL.md) | The one rulebook for crash watchers (laptop watchdog, treehouse fleet): incident format, shared dedupe key (`dedupe_key.py`), review/fix procedure, report format and rate limits. Watchers run `/crash-review <incident dir>`. |
 
 ## Install
 
