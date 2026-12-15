@@ -18,12 +18,22 @@ prompt `Use the crash-review skill on <incident dir>` and nothing else:
 | OpenCode | `opencode run "<prompt>"` |
 | Antigravity | `antigravity -p "<prompt>"` |
 
-Where T3 Code runs (every treehouse machine, and the laptop), prefer starting
-it as a T3 thread: `t3 thread start --provider <id> --model <slug>
-[--worktree <branch>] "<prompt>"`. T3 already drives every provider with the
-user's own sign-ins, fix mode gets its worktree for free, and the review shows
-up in the user's T3 inbox, where they can read or steer it. The commands above
-are the fallback where T3 isn't running.
+**One thread, never one per crash.** Where T3 Code runs (every treehouse
+machine, and the laptop), each watcher keeps exactly ONE thread per host,
+titled `Crashes on <host>`: find it with `t3 thread list --json` (by title),
+start it once with `t3 thread start [--provider <id> --model <slug>] <project>
+"<prompt>"`, and send every later crash to it with `t3 thread send <thread>
+"<prompt>"`. Queued messages run one after another, so this is also the
+"one agent at a time" rule. The commands in the table are the fallback where
+T3 isn't running.
+
+At the end of every turn in that thread the agent:
+1. ends its reply with **All crashes so far**: one line per dedupe_key
+   (service, count, last seen, verdict, PR link or "open"), open ones first,
+   so the latest message is always the full summary;
+2. settles the thread (T3's `t3_thread_organize` with action `settle`, no
+   thread id), so it stays out of the inbox. Only a crash that needs the
+   user (a decision, a sign-in, hardware) leaves it unsettled.
 
 The agent is the user's choice (one setting per watcher, default: the agent
 they use most); never hard-code one. Everything about *how* a crash is
@@ -70,8 +80,9 @@ it). Never re-implement it.
 3. Separate "the program crashed" from "something killed it" (a signal with
    no traceback usually means the latter; look for who sent it).
 4. **review** mode: read-only. Don't edit files, restart, kill or deploy.
-5. **fix** mode (only when `repo` isn't "none"): fix it in a new worktree of
-   the repo, run its tests, open a PR. Never merge, never deploy. Don't put
+5. **fix** mode (only when `repo` isn't "none"): fix it in a new git worktree
+   of the repo that you make yourself (`git worktree add`), never in the
+   checkout itself, run its tests, open a PR. Never merge, never deploy. Don't put
    secrets, tokens or personal paths beyond `~` in the PR. Follow the repo's
    own agent rules (CLAUDE.md / AGENTS.md) first: a public repo may forbid
    real machine names, IPs, account or people's names in code, commits and
@@ -97,7 +108,7 @@ End with: `crash-review v1 · <dedupe_key> · <agent and model that wrote it>`.
 
 ## Dispatch rules (watchers enforce; they may only be stricter)
 
-- One agent at a time per host.
+- One agent at a time per host (the one thread does this).
 - fix mode: at most 3 runs a day per host, the same `dedupe_key` at most once
   a week.
 - review mode: at most once per service per 6 h.
