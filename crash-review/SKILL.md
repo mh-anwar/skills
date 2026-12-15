@@ -115,3 +115,18 @@ End with: `crash-review v1 · <dedupe_key> · <agent and model that wrote it>`.
 - Crash loop: 4 crashes in 10 min, then stop restarting it for 30 min and
   send a critical alert.
 - A watcher writes the skill `version` it ran into report.md.
+
+## Watcher notes
+
+- **Restart services detached from whoever started the watcher.** On systemd
+  hosts, start each restarted service in its own scope:
+  `systemd-run --user --scope --collect --unit=<watcher>-<service>-<time> <cmd>`.
+  `setsid`/`start_new_session` isn't enough: a session's cgroup is killed as a
+  whole, so a service restarted from an agent session or a terminal dies when
+  that session ends (seen on mars, 2026-12-14). The scope keeps the PID, so
+  pidfd watching and exit statuses still work.
+- **Log the watcher's own cgroup at start** (`/proc/self/cgroup`) and warn if
+  it isn't the login session or its own service unit; then a watcher that
+  dies with its launcher shows up in the log instead of vanishing.
+- **Pause reviews before test kills** (e.g. `watchdog.py pause <service> 5`),
+  or they count as crashes and use up the service's review slot.
