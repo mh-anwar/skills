@@ -1,0 +1,84 @@
+---
+name: crash-review
+version: 1
+description: Review (or fix) a crashed service from an incident folder written by a crash watcher. Use when invoked as "/crash-review <incident dir>", or when a watcher, the user or another agent asks why a daemon/service crashed and hands over an incident.md.
+---
+
+# Crash review
+
+The one rulebook for every crash watcher (laptop `~/.config/i3/watchdog.py`,
+treehouse fleet watcher). Watchers only collect evidence and run
+`claude -p "/crash-review <incident dir>"`; everything about *how* a crash is
+reviewed, reported and rate-limited lives here. Change it here, never in a
+watcher.
+
+## Input: the incident folder
+
+`<dir>/incident.md` starts with this frontmatter (schema 1):
+
+```yaml
+schema: 1
+service: notifyd              # watcher's name for it
+host: mars                    # where it ran (and where the evidence is)
+repo: mh-anwar/dotfiles       # owner/name of the code, or "none" (third-party)
+version: 5d890f2              # commit, or package version for third-party
+first_seen: 2026-12-14T20:05:35-05:00   # first crash with this dedupe_key
+last_seen:  2026-12-14T20:05:35-05:00   # last time it was seen running
+count: 1                      # crashes with this dedupe_key so far
+exit: SIGTERM                 # exit code, signal, or "unknown"
+mode: review                  # review | fix
+dedupe_key: 3f1c0a9e5b7d2c11  # see dedupe_key.py
+```
+
+Body sections, in this order (empty ones say "(nothing)"): **Journal**,
+**Log tail**, **Context** (kills, OOM, suspend, reboot, segfaults around the
+time), **Traceback** (if any).
+
+`dedupe_key` = first 16 hex of sha256(`service|exception type or exit
+signal|top in-repo frame as file:function`), with no line numbers, PIDs,
+timestamps or temp paths, so the same bug keeps its key across edits and
+restarts. Compute it with `dedupe_key.py` next to this file (import it or run
+it). Never re-implement it.
+
+## Procedure
+
+1. Read `incident.md`. The evidence lives on `host`: if that isn't this
+   machine, say so and stop, unless the folder was shipped here with it.
+2. Find out why it stopped. Use the journal around `last_seen` (it's often
+   gone for a while before the watcher noticed), the code at `version`,
+   `git log` and other agents' transcripts (`~/.claude/projects/**`) if
+   something external killed it. Prefer evidence over theory: quote it.
+3. Separate "the program crashed" from "something killed it" (a signal with
+   no traceback usually means the latter; look for who sent it).
+4. **review** mode: read-only. Don't edit files, restart, kill or deploy.
+5. **fix** mode (only when `repo` isn't "none"): fix it in a new worktree of
+   the repo, run its tests, open a PR. Never merge, never deploy. Don't put
+   secrets, tokens or personal paths beyond `~` in the PR.
+
+Always: stop processes only by a PID you saved, never by program name
+(`killall python3` / `pkill node` takes down every daemon - it caused the
+first incident this skill was written for).
+
+## Output: report.md
+
+Plain language, lead with the conclusion. Exactly these sections:
+
+- **Verdict** - one or two sentences: what happened and how sure
+  (confirmed / likely / unknown).
+- **Evidence** - the few log or code lines that show it.
+- **Will it happen again?** - yes / no / maybe, and when.
+- **Fix** - the concrete change (a small diff), or "none needed". If the
+  evidence isn't enough, say exactly what logging would catch it next time.
+  In fix mode add the PR link.
+
+End with: `crash-review v1 · <dedupe_key>`.
+
+## Dispatch rules (watchers enforce; they may only be stricter)
+
+- One agent at a time per host.
+- fix mode: at most 3 runs a day per host, the same `dedupe_key` at most once
+  a week.
+- review mode: at most once per service per 6 h.
+- Crash loop: 4 crashes in 10 min, then stop restarting it for 30 min and
+  send a critical alert.
+- A watcher writes the skill `version` it ran into report.md.
