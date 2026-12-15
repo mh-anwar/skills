@@ -18,6 +18,13 @@ prompt `Use the crash-review skill on <incident dir>` and nothing else:
 | OpenCode | `opencode run "<prompt>"` |
 | Antigravity | `antigravity -p "<prompt>"` |
 
+Where T3 Code runs (every treehouse machine, and the laptop), prefer starting
+it as a T3 thread: `t3 thread start --provider <id> --model <slug>
+[--worktree <branch>] "<prompt>"`. T3 already drives every provider with the
+user's own sign-ins, fix mode gets its worktree for free, and the review shows
+up in the user's T3 inbox, where they can read or steer it. The commands above
+are the fallback where T3 isn't running.
+
 The agent is the user's choice (one setting per watcher, default: the agent
 they use most); never hard-code one. Everything about *how* a crash is
 reviewed, reported and rate-limited lives here. Change it here, never in a
