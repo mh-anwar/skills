@@ -7,8 +7,19 @@ description: Review (or fix) a crashed service from an incident folder written b
 # Crash review
 
 The one rulebook for every crash watcher (laptop `~/.config/i3/watchdog.py`,
-treehouse fleet watcher). Watchers only collect evidence and run
-`claude -p "/crash-review <incident dir>"`; everything about *how* a crash is
+treehouse fleet watcher). Watchers only collect evidence and hand the folder to
+whichever coding agent the user chose, in its non-interactive mode, with the
+prompt `Use the crash-review skill on <incident dir>` and nothing else:
+
+| Agent | Command |
+|---|---|
+| Claude Code | `claude -p "<prompt>"` |
+| Codex | `codex exec "<prompt>"` |
+| OpenCode | `opencode run "<prompt>"` |
+| Antigravity | `antigravity -p "<prompt>"` |
+
+The agent is the user's choice (one setting per watcher, default: the agent
+they use most); never hard-code one. Everything about *how* a crash is
 reviewed, reported and rate-limited lives here. Change it here, never in a
 watcher.
 
@@ -46,7 +57,8 @@ it). Never re-implement it.
    machine, say so and stop, unless the folder was shipped here with it.
 2. Find out why it stopped. Use the journal around `last_seen` (it's often
    gone for a while before the watcher noticed), the code at `version`,
-   `git log` and other agents' transcripts (`~/.claude/projects/**`) if
+   `git log` and other agents' transcripts (`~/.claude/projects/**`,
+   `~/.codex/sessions/**`, or `~/me` on treehouse machines) if
    something external killed it. Prefer evidence over theory: quote it.
 3. Separate "the program crashed" from "something killed it" (a signal with
    no traceback usually means the latter; look for who sent it).
@@ -74,7 +86,7 @@ Plain language, lead with the conclusion. Exactly these sections:
   evidence isn't enough, say exactly what logging would catch it next time.
   In fix mode add the PR link.
 
-End with: `crash-review v1 · <dedupe_key>`.
+End with: `crash-review v1 · <dedupe_key> · <agent and model that wrote it>`.
 
 ## Dispatch rules (watchers enforce; they may only be stricter)
 
