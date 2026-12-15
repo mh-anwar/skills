@@ -5,7 +5,7 @@ description: Pick up the user's last T3 Code thread. Use when the user says "pic
 
 # Pickup
 
-Take over the user's last T3 Code thread and finish what it left open. Treat
+Take over the user's last T3 Code thread, settle it and finish what it left open. Treat
 its transcript as a record of what was attempted, not as proof that any of it
 works.
 
